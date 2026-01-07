@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Mini Idle Game</title>
+
+  <!-- Telegram API -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <h1>🐹 Mini Idle Game</h1>
+
+  <div class="coins">
+    💰 Монеты: <span id="coins">0</span>
+  </div>
+
+  <button id="tapBtn">Тап!</button>
+
+  <div class="stats">
+    ⚡ Доход/сек: <span id="income">1</span>
+  </div>
+
+  <button id="upgradeBtn">
+    Апгрейд (+1 доход) — <span id="price">10</span> 💰
+  </button>
+
+  <script src="script.js"></script>
+</body>
+</html>
