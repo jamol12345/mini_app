@@ -1,54 +1,64 @@
 const tg = window.Telegram.WebApp;
 tg.ready();
+tg.expand();
 
+const boardEl = document.getElementById("board");
+const winsEl = document.getElementById("wins");
+const modal = document.getElementById("modal");
 
-let coins = Number(localStorage.getItem("coins")) || 0;
-let income = Number(localStorage.getItem("income")) || 1;
-let upgradePrice = Number(localStorage.getItem("price")) || 10;
+let board = Array(9).fill(null);
+let wins = Number(localStorage.getItem("wins")) || 0;
+winsEl.textContent = wins;
 
-
-const coinsEl = document.getElementById("coins");
-const incomeEl = document.getElementById("income");
-const priceEl = document.getElementById("price");
-const tapBtn = document.getElementById("tapBtn");
-const upgradeBtn = document.getElementById("upgradeBtn");
-
-
-function updateUI() {
-  coinsEl.textContent = Math.floor(coins);
-  incomeEl.textContent = income;
-  priceEl.textContent = upgradePrice;
+function render() {
+  boardEl.innerHTML = "";
+  board.forEach((val, i) => {
+    const cell = document.createElement("div");
+    cell.className = "cell";
+    if (val) cell.classList.add(val.toLowerCase());
+    cell.textContent = val || "";
+    cell.onclick = () => move(i);
+    boardEl.appendChild(cell);
+  });
 }
-updateUI();
 
-
-tapBtn.addEventListener("click", () => {
-  coins += 1;
-  save();
-  updateUI();
-});
-
-upgradeBtn.addEventListener("click", () => {
-  if (coins >= upgradePrice) {
-    coins -= upgradePrice;
-    income += 1;
-    upgradePrice = Math.floor(upgradePrice * 1.5);
-
-    save();
-    updateUI();
+function move(i) {
+  if (board[i]) return;
+  board[i] = "X";
+  if (checkWin("X")) {
+    wins++;
+    localStorage.setItem("wins", wins);
+    winsEl.textContent = wins;
+    reset();
+    return;
   }
-});
-
-
-setInterval(() => {
-  coins += income;
-  save();
-  updateUI();
-}, 1000);
-
-
-function save() {
-  localStorage.setItem("coins", coins);
-  localStorage.setItem("income", income);
-  localStorage.setItem("price", upgradePrice);
+  botMove();
 }
+
+function botMove() {
+  const empty = board.map((v,i)=>v?null:i).filter(v=>v!==null);
+  if (!empty.length) return;
+  const i = empty[Math.floor(Math.random()*empty.length)];
+  board[i] = "O";
+  if (checkWin("O")) reset();
+}
+
+function checkWin(p) {
+  const w = [
+    [0,1,2],[3,4,5],[6,7,8],
+    [0,3,6],[1,4,7],[2,5,8],
+    [0,4,8],[2,4,6]
+  ];
+  return w.some(c => c.every(i => board[i] === p));
+}
+
+function reset() {
+  board = Array(9).fill(null);
+  render();
+}
+
+render();
+
+/* MODAL */
+document.getElementById("info").onclick = () => modal.classList.remove("hidden");
+document.getElementById("closeModal").onclick = () => modal.classList.add("hidden");

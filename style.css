@@ -1,35 +1,82 @@
+* { box-sizing: border-box; }
+
 body {
-  font-family: Arial, sans-serif;
-  background: #0f172a;
+  margin: 0;
+  font-family: Inter, Arial, sans-serif;
+  background: radial-gradient(circle at top, #0f172a, #020617);
   color: #fff;
   text-align: center;
   padding: 20px;
 }
 
-h1 {
+header {
   margin-bottom: 20px;
 }
 
-button {
-  padding: 15px 25px;
+.stats {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
   font-size: 18px;
-  border: none;
-  border-radius: 12px;
+}
+
+#info {
   cursor: pointer;
-  margin: 10px 0;
 }
 
-#tapBtn {
-  background: #22c55e;
-  color: #000;
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 90px);
+  grid-template-rows: repeat(3, 90px);
+  gap: 10px;
+  justify-content: center;
 }
 
-#upgradeBtn {
-  background: #38bdf8;
-  color: #000;
+.cell {
+  background: rgba(255,255,255,0.08);
+  backdrop-filter: blur(12px);
+  border-radius: 18px;
+  font-size: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
 }
 
-.coins, .stats {
-  font-size: 20px;
-  margin: 15px 0;
+.cell.x { color: #22c55e; }
+.cell.o { color: #3b82f6; }
+
+/* MODAL */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
+
+.hidden { display: none; }
+
+.modal-content {
+  background: rgba(255,255,255,0.12);
+  backdrop-filter: blur(18px);
+  border-radius: 20px;
+  padding: 25px;
+  max-width: 320px;
+}
+
+.modal-content p {
+  line-height: 1.5;
+}
+
+.modal-content button {
+  margin-top: 15px;
+  padding: 10px 20px;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+}
+
+.x { color: #22c55e; }
+.o { color: #3b82f6; }
