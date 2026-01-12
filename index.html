@@ -1,73 +1,131 @@
 <!DOCTYPE html>
 <html lang="ru">
+
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Tic Tac Toe</title>
-
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
-<div id="app">
+  <div id="app">
+    <section id="loading" class="screen active center">
+      <div class="loader"></div>
+      <p>Загрузка игры...</p>
+    </section>
 
-  <!-- LOADING -->
-  <section id="loading" class="screen active center">
-    <div class="loader"></div>
-    <p>Загрузка игры...</p>
-  </section>
+    <section id="menu" class="screen center">
+      <div class="menu-header">
+        <button class="profile-button" id="profileBtn">👤</button>
+        <div class="points-badge">
+          <span>🪙</span>
+          <span id="menuPoints">0</span>
+        </div>
+      </div>
 
-  <!-- MENU -->
-  <section id="menu" class="screen center">
-    <h1>❌⭕ Tic Tac Toe</h1>
-    <button class="menu-btn" data-go="single">Single Play</button>
-    <button class="menu-btn disabled">Multiple Play</button>
-    <button class="menu-btn" data-go="rules">Rules Game</button>
-  </section>
+      <h1>❌⭕ Tic Tac Toe</h1>
+      <button class="menu-btn" data-go="single">Single Play</button>
+      <button class="menu-btn disabled">Multiple Play</button>
+      <button class="menu-btn" data-go="rules">Rules Game</button>
+    </section>
 
-  <!-- PLAY -->
-  <section id="play" class="screen center">
-    <button id="playBtn">▶ Играть</button>
-  </section>
+    <section id="play" class="screen center">
+      <button id="playBtn">▶ Играть</button>
+    </section>
 
-  <!-- CHOOSE SIDE -->
-  <section id="choose" class="screen center">
-    <h2>Выбери сторону</h2>
-    <div class="sides">
-      <button class="side x">X</button>
-      <button class="side o">O</button>
+    <section id="choose" class="screen center">
+      <div class="choose-card">
+        <h2>Выбери сторону</h2>
+        <div class="choose-sides">
+          <button class="choose-side x" data-side="X">
+            <svg viewBox="0 0 100 100" class="neon-x">
+              <line x1="15" y1="15" x2="85" y2="85" />
+              <line x1="85" y1="15" x2="15" y2="85" />
+            </svg>
+          </button>
+          <button class="choose-side o" data-side="O">
+            <svg viewBox="0 0 100 100" class="neon-o">
+              <circle cx="50" cy="50" r="35" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section id="game" class="screen center">
+      <div class="ui-panel">
+        <div class="stat-card">
+          <div class="stat-label">Раунд</div>
+          <div class="stat-value" id="levelDisplay">1</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Монеты</div>
+          <div class="stat-value points" id="pointsDisplay">0</div>
+        </div>
+      </div>
+      <div class="turn-wrapper">
+        <div id="turn" class="turn-text">Ход за тобой</div>
+      </div>
+      <div class="board-container">
+        <div id="board" class="board" data-stage="0"></div>
+      </div>
+    </section>
+
+    <!-- PROFILE MODAL -->
+    <div id="profileModal" class="profile-modal hidden">
+      <div class="profile-card">
+        <div class="profile-avatar">👤</div>
+        <div class="profile-username" id="profileUsername">Игрок</div>
+
+        <div class="profile-stats">
+          <div class="profile-stat">
+            <div class="profile-stat-label">Лучший результат</div>
+            <div class="profile-stat-value rounds" id="profileBestRound">0</div>
+          </div>
+          <div class="profile-stat">
+            <div class="profile-stat-label">Всего монет</div>
+            <div class="profile-stat-value coins" id="profileTotalCoins">0</div>
+          </div>
+        </div>
+
+        <button class="profile-close" id="closeProfile">Закрыть</button>
+      </div>
     </div>
-  </section>
 
-  <!-- GAME -->
-  <section id="game" class="screen center">
-    <div class="top">
-      ⏱ <span id="timer">03:00</span>
-      <div id="turn">Ход за тобой</div>
+    <div id="rules" class="modal hidden">
+      <div class="modal-box drop">
+        <h3>📜 Правила</h3>
+        <p>Собери 3 символа в ряд.</p>
+        <p>Бот становится умнее с каждым уровнем!</p>
+        <button id="closeRules">Закрыть</button>
+      </div>
     </div>
-    <div id="board" class="board"></div>
-  </section>
 
-  <!-- RULES MODAL -->
-  <div id="rules" class="modal hidden">
-    <div class="modal-box">
-      <h3>📜 Правила</h3>
-      <p>Собери 3 символа в ряд.</p>
-      <button id="closeRules">Закрыть</button>
+    <div id="winModal" class="modal hidden">
+      <div class="modal-box drop">
+        <h2 id="resultTitle">🎉 Победа!</h2>
+        <p id="winnerName"></p>
+        <div id="coinsReward" class="coins-reward" style="display:none;"></div>
+        <p id="returnText" style="margin-top: 20px; font-size: 16px; opacity: 0.8;">Следующий раунд через: <span
+            id="menuCountdown" class="countdown" style="display:inline; font-size: 32px; margin: 0;">2</span></p>
+      </div>
+    </div>
+
+    <div id="drawModal" class="modal hidden">
+      <div class="modal-box drop">
+        <h2>🤝 Ничья!</h2>
+        <p>Никто не выиграл в этом раунде</p>
+        <p>Раунд: <span id="drawLevel"></span></p>
+        <p id="drawReturnText" style="margin-top: 20px; font-size: 16px; opacity: 0.8;">Возврат в меню через: <span
+            id="drawMenuCountdown" class="countdown" style="display:inline; font-size: 32px; margin: 0;">2</span></p>
+      </div>
     </div>
   </div>
 
-  <!-- WIN MODAL -->
-  <div id="winModal" class="modal hidden">
-    <div class="modal-box drop">
-      <h2><b>Вы выиграли!</b></h2>
-      <p id="winnerName"></p>
-      <button onclick="location.reload()">Ок</button>
-    </div>
-  </div>
-
-</div>
-
-<script src="script.js"></script>
+  <script src="script.js"></script>
 </body>
+
 </html>
