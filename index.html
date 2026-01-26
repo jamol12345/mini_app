@@ -14,7 +14,7 @@
   <div id="app">
     <section id="loading" class="screen active center">
       <div class="loader"></div>
-      <p>Загрузка игры...</p>
+      <p data-i18n="loading">Загрузка игры...</p>
     </section>
 
     <section id="menu" class="screen center">
@@ -24,21 +24,28 @@
           <span>🪙</span>
           <span id="menuPoints">0</span>
         </div>
+        <div class="language-selector">
+          <select id="languageSelect" class="language-select">
+            <option value="en">🇬🇧 EN</option>
+            <option value="ru">🇷🇺 RU</option>
+            <option value="uz">🇺🇿 UZ</option>
+          </select>
+        </div>
       </div>
 
-      <h1>❌⭕ Tic Tac Toe</h1>
+      <h1 class="game-title">Krestiki x Noliki</h1>
       <button class="menu-btn" data-go="single">Single Play</button>
-      <button class="menu-btn disabled">Multiple Play</button>
+      <button class="menu-btn" data-go="multiplayer">Multiple Play</button>
       <button class="menu-btn" data-go="rules">Rules Game</button>
     </section>
 
     <section id="play" class="screen center">
-      <button id="playBtn">▶ Играть</button>
+      <button id="playBtn" data-i18n="play">▶ Играть</button>
     </section>
 
     <section id="choose" class="screen center">
       <div class="choose-card">
-        <h2>Выбери сторону</h2>
+        <h2 id="chooseTitle" data-i18n="chooseSide">Выбери сторону</h2>
         <div class="choose-sides">
           <button class="choose-side x" data-side="X">
             <svg viewBox="0 0 100 100" class="neon-x">
@@ -56,18 +63,43 @@
     </section>
 
     <section id="game" class="screen center">
+      <button id="exitBtn" class="exit-button">✕</button>
       <div class="ui-panel">
         <div class="stat-card">
-          <div class="stat-label">Раунд</div>
+          <div class="stat-label" data-i18n="round">Раунд</div>
           <div class="stat-value" id="levelDisplay">1</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">Монеты</div>
+          <div class="stat-label" data-i18n="coins">Монеты</div>
           <div class="stat-value points" id="pointsDisplay">0</div>
         </div>
+        <!-- Multiplayer scoreboard (hidden by default) -->
+        <div class="stat-card" id="xPlayerScore" style="display: none;">
+          <div class="stat-label" data-i18n="xPlayer">X Player</div>
+          <div class="stat-value" id="xWins">0 <span data-i18n="winX">wins</span></div>
+        </div>
+        <div class="stat-card" id="oPlayerScore" style="display: none;">
+          <div class="stat-label" data-i18n="oPlayer">O Player</div>
+          <div class="stat-value" id="oWins">0 <span data-i18n="winX">wins</span></div>
+        </div>
+      </div>
+      <!-- Heart System Display (Single Player Only) -->
+      <div id="heartsContainer" class="hearts-container" style="display: none;">
+        <div id="hearts" class="hearts"></div>
+        <div id="heartsUnlockHint" class="hearts-hint" style="display: none;"></div>
       </div>
       <div class="turn-wrapper">
-        <div id="turn" class="turn-text">Ход за тобой</div>
+        <div id="turn" class="turn-text" data-i18n="yourTurn">Ход за тобой</div>
+        <!-- Multiplayer timer with visual progress indicator -->
+        <div id="timerDisplay" style="display: none;">
+          <div class="timer-container">
+            <svg class="timer-circle" viewBox="0 0 100 100">
+              <circle class="timer-bg" cx="50" cy="50" r="45"></circle>
+              <circle class="timer-progress" cx="50" cy="50" r="45" id="timerProgress"></circle>
+            </svg>
+            <div class="timer-text" id="timerText">10</div>
+          </div>
+        </div>
       </div>
       <div class="board-container">
         <div id="board" class="board" data-stage="0"></div>
@@ -82,45 +114,82 @@
 
         <div class="profile-stats">
           <div class="profile-stat">
-            <div class="profile-stat-label">Лучший результат</div>
+            <div class="profile-stat-label" data-i18n="bestResult">Лучший результат</div>
             <div class="profile-stat-value rounds" id="profileBestRound">0</div>
           </div>
           <div class="profile-stat">
-            <div class="profile-stat-label">Всего монет</div>
+            <div class="profile-stat-label" data-i18n="totalCoins">Всего монет</div>
             <div class="profile-stat-value coins" id="profileTotalCoins">0</div>
           </div>
         </div>
 
-        <button class="profile-close" id="closeProfile">Закрыть</button>
+        <button class="profile-close" id="closeProfile" data-i18n="close">Закрыть</button>
       </div>
     </div>
 
     <div id="rules" class="modal hidden">
       <div class="modal-box drop">
-        <h3>📜 Правила</h3>
-        <p>Собери 3 символа в ряд.</p>
-        <p>Бот становится умнее с каждым уровнем!</p>
-        <button id="closeRules">Закрыть</button>
+        <h3 data-i18n="rules">📜 Правила</h3>
+        <div id="rulesContent" style="text-align: left; max-width: 400px; margin: 0 auto;">
+          <!-- Rules content will be populated by JavaScript -->
+        </div>
+        <button id="closeRules" style="margin-top: 20px;" data-i18n="close">Закрыть</button>
       </div>
     </div>
 
     <div id="winModal" class="modal hidden">
       <div class="modal-box drop">
-        <h2 id="resultTitle">🎉 Победа!</h2>
+        <h2 id="resultTitle" data-i18n="win">🎉 Победа!</h2>
         <p id="winnerName"></p>
         <div id="coinsReward" class="coins-reward" style="display:none;"></div>
-        <p id="returnText" style="margin-top: 20px; font-size: 16px; opacity: 0.8;">Следующий раунд через: <span
+        <p id="returnText" style="margin-top: 20px; font-size: 16px; opacity: 0.8;"><span data-i18n="nextRoundIn">Следующий раунд через:</span> <span
             id="menuCountdown" class="countdown" style="display:inline; font-size: 32px; margin: 0;">2</span></p>
       </div>
     </div>
 
     <div id="drawModal" class="modal hidden">
       <div class="modal-box drop">
-        <h2>🤝 Ничья!</h2>
-        <p>Никто не выиграл в этом раунде</p>
-        <p>Раунд: <span id="drawLevel"></span></p>
-        <p id="drawReturnText" style="margin-top: 20px; font-size: 16px; opacity: 0.8;">Возврат в меню через: <span
+        <h2 data-i18n="draw">🤝 Ничья!</h2>
+        <p data-i18n="noWinner">Никто не выиграл в этом раунде</p>
+        <p><span data-i18n="round">Раунд</span>: <span id="drawLevel"></span></p>
+        <p id="drawReturnText" style="margin-top: 20px; font-size: 16px; opacity: 0.8;"><span data-i18n="returnToMenuIn">Возврат в меню через:</span> <span
             id="drawMenuCountdown" class="countdown" style="display:inline; font-size: 32px; margin: 0;">2</span></p>
+      </div>
+    </div>
+
+    <!-- Timeout Modal for Multiplayer -->
+    <div id="timeoutModal" class="modal hidden">
+      <div class="modal-box drop">
+        <h2 data-i18n="timeIsUp">⏱️ Time is up</h2>
+        <p data-i18n="turnPasses">Ход переходит к другому игроку</p>
+        <button id="closeTimeout" style="margin-top: 15px;" data-i18n="continue">Продолжить</button>
+      </div>
+    </div>
+
+    <!-- Heart Usage Modal (Single Player Only) -->
+    <div id="heartUsageModal" class="modal hidden">
+      <div class="modal-box drop">
+        <h2 data-i18n="useHeart">❤️ Use a Heart?</h2>
+        <p id="heartUsageText" data-i18n="useHeartText">Use a heart to try again?</p>
+        <p id="heartsRemaining" style="font-size: 16px; opacity: 0.8; margin: 10px 0;"></p>
+        <div style="display: flex; gap: 15px; justify-content: center; margin-top: 20px;">
+          <button id="useHeartBtn" style="margin-top: 0;" data-i18n="useHeartBtn">Use Heart</button>
+          <button id="declineHeartBtn" style="margin-top: 0; background: rgba(255, 50, 50, 0.3);" data-i18n="declineHeartBtn">Decline</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Completion Modal (Single Player - 20 Rounds) -->
+    <div id="completionModal" class="modal hidden">
+      <div class="modal-box drop">
+        <h2 data-i18n="completionTitle">🎉 Congratulations!</h2>
+        <p style="font-size: 18px; margin: 15px 0;">
+          <span id="completionUsername"></span>
+        </p>
+        <p data-i18n="completionMessage" style="font-size: 16px; opacity: 0.9; margin: 15px 0;">
+          You've completed all 20 rounds!
+        </p>
+        <button id="closeCompletion" style="margin-top: 20px;" data-i18n="thankYou">Thank you</button>
       </div>
     </div>
   </div>
